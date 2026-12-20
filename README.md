@@ -21,19 +21,19 @@ Supabase-backed child growth and nutrition management application for Anganwadi 
 ## Supabase setup
 1. Create a Supabase project.
 2. Run `supabase_schema.sql` in Supabase SQL Editor.
-3. Create the first user in Authentication → Users.
+3. Create the first user in Authentication → Users. The database trigger gives self-registered accounts only the parent role; it does not grant staff or admin privileges.
 4. Create a centre and administrator profile in SQL Editor, replacing the UUIDs:
    ```sql
    insert into public.centres(name,district,state)
    values ('Your Anganwadi Centre','Your district','Karnataka') returning id;
    ```
-   Use the returned centre UUID and Auth user UUID:
+   Use the returned centre UUID and Auth user UUID. If the auth user already has an automatically created parent profile, update its role and centre as shown below:
    ```sql
    insert into public.profiles(id,full_name,role,centre_id)
    values ('AUTH-USER-UUID','Administrator Name','admin','CENTRE-UUID');
    ```
 5. Open NutriCare's Database setup and enter the Supabase Project URL and public anon/publishable key. Never enter a service-role key.
-6. Admin/staff profiles and parent profiles must be created through a controlled onboarding process. Link a verified parent to a child in `child_guardians`.
+6. New parent registrations receive a parent profile automatically. Administrators must create staff profiles or change roles only after identity verification. Link a verified parent to a child in `child_guardians`.
 7. Add age-specific nutrient targets only after a qualified nutrition professional selects and documents the authoritative guideline, reference year, age bands and units.
 
 ## Data and clinical safeguards
