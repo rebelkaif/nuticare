@@ -44,3 +44,20 @@ create policy inventory_write on public.inventory_items for all to authenticated
 create policy followups_read on public.followups for select to authenticated using(public.can_access_child(child_id));
 create policy followups_write on public.followups for all to authenticated using(public.my_role() in ('admin','teacher','health_worker') and public.can_access_child(child_id)) with check(public.my_role() in ('admin','teacher','health_worker') and public.can_access_child(child_id));
 -- Bootstrap: create an Auth user, create a centre, then insert that user's profile with role admin in SQL editor. Add verified parent-child links to child_guardians. No sample child data or nutrient targets are inserted. Never expose the service-role key in browser code.
+
+-- New self-registered accounts receive only the least-privileged parent role.
+-- Staff and administrator roles must be assigned by an authorised administrator.
+create or replace function public.handle_new_parent_account()
+returns trigger language plpgsql security definer set search_path=public
+as $$
+begin
+ insert into public.profiles(id,full_name,role)
+ values(new.id,coalesce(nullif(new.raw_user_meta_data->>'full_name',''),split_part(new.email,'@',1)),'parent')
+ on conflict(id) do nothing;
+ return new;
+end;
+$$;
+drop trigger if exists on_auth_user_created_nutricare on auth.users;
+create trigger on_auth_user_created_nutricare
+ after insert on auth.users
+ for each row execute procedure public.handle_new_parent_account();
