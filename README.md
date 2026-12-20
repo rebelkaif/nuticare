@@ -30,7 +30,8 @@ Supabase-backed child growth and nutrition management application for Anganwadi 
    Use the returned centre UUID and Auth user UUID. If the auth user already has an automatically created parent profile, update its role and centre as shown below:
    ```sql
    insert into public.profiles(id,full_name,role,centre_id)
-   values ('AUTH-USER-UUID','Administrator Name','admin','CENTRE-UUID');
+   values ('AUTH-USER-UUID','Administrator Name','admin','CENTRE-UUID')
+   on conflict (id) do update set full_name=excluded.full_name, role='admin', centre_id=excluded.centre_id;
    ```
 5. Open NutriCare's Database setup and enter the Supabase Project URL and public anon/publishable key. Never enter a service-role key.
 6. New parent registrations receive a parent profile automatically. Administrators must create staff profiles or change roles only after identity verification. Link a verified parent to a child in `child_guardians`.
