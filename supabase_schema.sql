@@ -1,102 +1,46 @@
--- NutriCare starter schema for Supabase (PostgreSQL)
--- Apply in Supabase SQL Editor only after reviewing privacy, consent and local requirements.
 create extension if not exists pgcrypto;
-create type public.app_role as enum ('admin','teacher','parent','health_worker');
-create type public.meal_status as enum ('provided','modified','not_provided');
-
-create table public.centres (
- id uuid primary key default gen_random_uuid(),
- name text not null,
- district text,
- state text default 'Karnataka',
- created_at timestamptz default now()
-);
-create table public.profiles (
- id uuid primary key references auth.users(id) on delete cascade,
- full_name text not null,
- role public.app_role not null,
- centre_id uuid references public.centres(id),
- phone text,
- created_at timestamptz default now()
-);
-create table public.children (
- id uuid primary key default gen_random_uuid(),
- centre_id uuid not null references public.centres(id),
- child_code text unique not null,
- full_name text not null,
- date_of_birth date not null,
- sex text,
- parent_profile_id uuid references public.profiles(id),
- guardian_name text,
- guardian_phone text,
- allergy_notes text,
- dietary_notes text,
- consent_recorded boolean not null default false,
- created_at timestamptz default now(),
- updated_at timestamptz default now()
-);
-create table public.growth_measurements (
- id uuid primary key default gen_random_uuid(),
- child_id uuid not null references public.children(id) on delete cascade,
- measured_on date not null,
- height_cm numeric(5,2),
- weight_kg numeric(5,2),
- measured_by uuid references public.profiles(id),
- notes text,
- created_at timestamptz default now()
-);
-create table public.meal_records (
- id uuid primary key default gen_random_uuid(),
- centre_id uuid not null references public.centres(id),
- served_on date not null,
- meal_slot text not null,
- planned_menu text,
- actual_food text,
- ingredients text,
- service_status public.meal_status not null,
- reason_for_change text,
- photo_path text,
- recorded_by uuid references public.profiles(id),
- created_at timestamptz default now()
-);
-create table public.weekly_nutrition_plans (
- id uuid primary key default gen_random_uuid(),
- centre_id uuid not null references public.centres(id),
- week_start date not null,
- food_group text not null,
- target_description text not null,
- reference_guideline text,
- created_by uuid references public.profiles(id),
- unique(centre_id, week_start, food_group)
-);
-create table public.weekly_nutrition_updates (
- id uuid primary key default gen_random_uuid(),
- plan_id uuid not null references public.weekly_nutrition_plans(id) on delete cascade,
- status text not null check(status in ('planned','provided','modified','not_provided')),
- notes text,
- updated_by uuid references public.profiles(id),
- updated_at timestamptz default now()
-);
-create table public.followups (
- id uuid primary key default gen_random_uuid(),
- child_id uuid not null references public.children(id) on delete cascade,
- created_by uuid references public.profiles(id),
- assigned_to uuid references public.profiles(id),
- concern_summary text not null,
- referral_status text default 'pending',
- followup_date date,
- resolved_at timestamptz,
- created_at timestamptz default now()
-);
--- Enable RLS. Add reviewed, role-aware policies before connecting a live client.
-alter table public.centres enable row level security;
-alter table public.profiles enable row level security;
-alter table public.children enable row level security;
-alter table public.growth_measurements enable row level security;
-alter table public.meal_records enable row level security;
-alter table public.weekly_nutrition_plans enable row level security;
-alter table public.weekly_nutrition_updates enable row level security;
-alter table public.followups enable row level security;
--- IMPORTANT: No permissive policies are included intentionally. Configure policies
--- so teachers access only assigned centres, parents only linked children, health
--- workers only authorized referrals, and admins only their permitted community scope.
+do $$ begin create type public.app_role as enum ('admin','teacher','parent','health_worker'); exception when duplicate_object then null; end $$;
+do $$ begin create type public.meal_status as enum ('provided','modified','not_provided'); exception when duplicate_object then null; end $$;
+create table if not exists public.centres(id uuid primary key default gen_random_uuid(),name text not null,district text,state text default 'Karnataka',created_at timestamptz default now());
+create table if not exists public.profiles(id uuid primary key references auth.users(id) on delete cascade,full_name text not null,role public.app_role not null default 'parent',centre_id uuid references public.centres(id),phone text,active boolean not null default true,created_at timestamptz default now());
+create table if not exists public.children(id uuid primary key default gen_random_uuid(),centre_id uuid not null references public.centres(id),child_code text unique not null,full_name text not null,date_of_birth date not null,sex text not null check(sex in ('female','male')),guardian_name text,guardian_phone text,allergy_notes text,dietary_notes text,consent_recorded boolean not null default false,created_at timestamptz default now());
+create table if not exists public.child_guardians(child_id uuid references public.children(id) on delete cascade,profile_id uuid references public.profiles(id) on delete cascade,relationship text,primary key(child_id,profile_id));
+create table if not exists public.growth_measurements(id uuid primary key default gen_random_uuid(),child_id uuid not null references public.children(id) on delete cascade,measured_on date not null,height_cm numeric(5,2) not null check(height_cm between 30 and 150),weight_kg numeric(5,2) not null check(weight_kg between 1 and 50),bmi numeric(5,2),age_days_at_measurement integer,bmi_for_age_z numeric(6,3),weight_for_age_z numeric(6,3),height_for_age_z numeric(6,3),weight_for_height_z numeric(6,3),reference_version text,measured_by uuid references public.profiles(id),notes text,created_at timestamptz default now());
+create table if not exists public.meal_records(id uuid primary key default gen_random_uuid(),centre_id uuid not null references public.centres(id),served_on date not null,meal_slot text not null,planned_menu text,actual_food text,ingredients text,service_status public.meal_status not null,reason_for_change text,recorded_by uuid references public.profiles(id),created_at timestamptz default now());
+create table if not exists public.diet_plans(id uuid primary key default gen_random_uuid(),centre_id uuid not null references public.centres(id),plan_name text not null,starts_on date not null,ends_on date not null check(ends_on>=starts_on),status text not null default 'draft' check(status in ('draft','published','archived')),notes text,created_by uuid references public.profiles(id),created_at timestamptz default now());
+create table if not exists public.diet_plan_items(id uuid primary key default gen_random_uuid(),plan_id uuid not null references public.diet_plans(id) on delete cascade,plan_date date not null,meal_slot text not null,menu_item text not null,ingredients text,portion_description text,allergy_reviewed boolean default false);
+create table if not exists public.nutrient_targets(id uuid primary key default gen_random_uuid(),nutrient_code text not null,min_age_months integer not null check(min_age_months>=0),max_age_months integer not null check(max_age_months>min_age_months),target_amount numeric(12,4) not null check(target_amount>=0),unit text not null,reference_name text not null,reference_year integer,notes text,active boolean default true,created_by uuid references public.profiles(id),created_at timestamptz default now());
+create table if not exists public.nutrition_intake(id uuid primary key default gen_random_uuid(),child_id uuid not null references public.children(id) on delete cascade,intake_date date not null,nutrient_code text not null,amount numeric(12,4) not null check(amount>=0),unit text not null,source_note text,method_note text,recorded_by uuid references public.profiles(id),created_at timestamptz default now());
+create table if not exists public.inventory_items(id uuid primary key default gen_random_uuid(),centre_id uuid not null references public.centres(id),item_name text not null,unit text not null,quantity_on_hand numeric(12,3) not null default 0 check(quantity_on_hand>=0),reorder_level numeric(12,3) not null default 0 check(reorder_level>=0),best_before date,created_by uuid references public.profiles(id),created_at timestamptz default now());
+create table if not exists public.followups(id uuid primary key default gen_random_uuid(),child_id uuid not null references public.children(id) on delete cascade,concern_summary text not null,status text not null default 'open' check(status in ('open','in_progress','resolved','closed')),followup_date date,created_by uuid references public.profiles(id),assigned_to uuid references public.profiles(id),created_at timestamptz default now(),resolved_at timestamptz);
+create or replace function public.my_role() returns public.app_role language sql stable security definer set search_path=public as $$ select role from public.profiles where id=auth.uid() and active=true $$;
+create or replace function public.has_centre_access(cid uuid) returns boolean language sql stable security definer set search_path=public as $$ select exists(select 1 from public.profiles p where p.id=auth.uid() and p.active=true and (p.role='admin' or p.centre_id=cid)) $$;
+create or replace function public.can_access_child(cid uuid) returns boolean language sql stable security definer set search_path=public as $$ select exists(select 1 from public.children c join public.profiles p on p.id=auth.uid() and p.active=true where c.id=cid and (p.role='admin' or (p.role in ('teacher','health_worker') and p.centre_id=c.centre_id) or (p.role='parent' and exists(select 1 from public.child_guardians g where g.child_id=c.id and g.profile_id=p.id)))) $$;
+do $$ declare t text; begin foreach t in array array['centres','profiles','children','child_guardians','growth_measurements','meal_records','diet_plans','diet_plan_items','nutrient_targets','nutrition_intake','inventory_items','followups'] loop execute format('alter table public.%I enable row level security',t); end loop; end $$;
+create policy centres_read on public.centres for select to authenticated using(public.has_centre_access(id) or (public.my_role()='parent' and exists(select 1 from public.child_guardians g join public.children c on c.id=g.child_id where g.profile_id=auth.uid() and c.centre_id=centres.id)));
+create policy centres_admin on public.centres for all to authenticated using(public.my_role()='admin') with check(public.my_role()='admin');
+create policy profiles_read on public.profiles for select to authenticated using(id=auth.uid() or public.my_role()='admin' or (centre_id is not null and public.has_centre_access(centre_id)));
+create policy profiles_admin on public.profiles for all to authenticated using(public.my_role()='admin') with check(public.my_role()='admin');
+create policy children_read on public.children for select to authenticated using(public.has_centre_access(centre_id) or public.can_access_child(id));
+create policy children_insert on public.children for insert to authenticated with check(public.my_role() in ('admin','teacher') and public.has_centre_access(centre_id));
+create policy children_update on public.children for update to authenticated using(public.my_role() in ('admin','teacher') and public.has_centre_access(centre_id)) with check(public.my_role() in ('admin','teacher') and public.has_centre_access(centre_id));
+create policy children_delete on public.children for delete to authenticated using(public.my_role()='admin');
+create policy guardians_read on public.child_guardians for select to authenticated using(profile_id=auth.uid() or public.my_role()='admin' or public.can_access_child(child_id));
+create policy guardians_admin on public.child_guardians for all to authenticated using(public.my_role()='admin') with check(public.my_role()='admin');
+create policy growth_read on public.growth_measurements for select to authenticated using(public.can_access_child(child_id));
+create policy growth_write on public.growth_measurements for all to authenticated using(public.my_role() in ('admin','teacher','health_worker') and public.can_access_child(child_id)) with check(public.my_role() in ('admin','teacher','health_worker') and public.can_access_child(child_id));
+create policy meals_read on public.meal_records for select to authenticated using(public.has_centre_access(centre_id) or (public.my_role()='parent' and exists(select 1 from public.child_guardians g join public.children c on c.id=g.child_id where g.profile_id=auth.uid() and c.centre_id=meal_records.centre_id)));
+create policy meals_write on public.meal_records for all to authenticated using(public.my_role() in ('admin','teacher') and public.has_centre_access(centre_id)) with check(public.my_role() in ('admin','teacher') and public.has_centre_access(centre_id));
+create policy plans_read on public.diet_plans for select to authenticated using(public.has_centre_access(centre_id) or (status='published' and public.my_role()='parent' and exists(select 1 from public.child_guardians g join public.children c on c.id=g.child_id where g.profile_id=auth.uid() and c.centre_id=diet_plans.centre_id)));
+create policy plans_write on public.diet_plans for all to authenticated using(public.my_role() in ('admin','teacher') and public.has_centre_access(centre_id)) with check(public.my_role() in ('admin','teacher') and public.has_centre_access(centre_id));
+create policy plan_items_read on public.diet_plan_items for select to authenticated using(exists(select 1 from public.diet_plans p where p.id=plan_id and (public.has_centre_access(p.centre_id) or (p.status='published' and public.my_role()='parent' and exists(select 1 from public.child_guardians g join public.children c on c.id=g.child_id where g.profile_id=auth.uid() and c.centre_id=p.centre_id)))));
+create policy plan_items_write on public.diet_plan_items for all to authenticated using(public.my_role() in ('admin','teacher') and exists(select 1 from public.diet_plans p where p.id=plan_id and public.has_centre_access(p.centre_id))) with check(public.my_role() in ('admin','teacher') and exists(select 1 from public.diet_plans p where p.id=plan_id and public.has_centre_access(p.centre_id)));
+create policy targets_read on public.nutrient_targets for select to authenticated using(active=true);
+create policy targets_write on public.nutrient_targets for all to authenticated using(public.my_role()='admin') with check(public.my_role()='admin');
+create policy intake_read on public.nutrition_intake for select to authenticated using(public.can_access_child(child_id));
+create policy intake_write on public.nutrition_intake for all to authenticated using(public.my_role() in ('admin','teacher','health_worker') and public.can_access_child(child_id)) with check(public.my_role() in ('admin','teacher','health_worker') and public.can_access_child(child_id));
+create policy inventory_read on public.inventory_items for select to authenticated using(public.has_centre_access(centre_id));
+create policy inventory_write on public.inventory_items for all to authenticated using(public.my_role() in ('admin','teacher') and public.has_centre_access(centre_id)) with check(public.my_role() in ('admin','teacher') and public.has_centre_access(centre_id));
+create policy followups_read on public.followups for select to authenticated using(public.can_access_child(child_id));
+create policy followups_write on public.followups for all to authenticated using(public.my_role() in ('admin','teacher','health_worker') and public.can_access_child(child_id)) with check(public.my_role() in ('admin','teacher','health_worker') and public.can_access_child(child_id));
+-- Bootstrap: create an Auth user, create a centre, then insert that user's profile with role admin in SQL editor. Add verified parent-child links to child_guardians. No sample child data or nutrient targets are inserted. Never expose the service-role key in browser code.
