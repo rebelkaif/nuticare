@@ -1,36 +1,29 @@
-# NutriCare — Static Community Nutrition Portal
+# NutriCare — Community Nutrition Monitoring Portal
 
-This is a front-end educational presentation project for Anganwadi nutrition awareness for children aged 0–6 years.
+A static front-end project for demonstrating a community Anganwadi nutrition monitoring workflow for children aged 3–6 years.
 
-## Run locally
-1. Extract the ZIP.
-2. Open `index.html` in a modern browser.
-3. Sign in with one of the sample accounts below.
+## Access
+Administrator: `kaifm7202@gmail.com`
+Password: `nuticare@123`
 
-## Sample login
-- Teacher: `teacher@nutricare.org`
-- Admin: `admin@nutricare.org`
-- Password for both: `NutriCare123`
+Teacher accounts use the teacher email addresses shown in the Centres & Staff section. Parent accounts are generated for each child and shown in the individual child profile. The password for the built-in demonstration accounts is `nuticare@123`.
 
-## Included
-- 160 generated fictional child profiles across five fictional Anganwadi centres and five sample teachers.
-- Calculated BMI, height, weight, age, allergies and illustrative nutrition notes.
-- Sample November 2026 daily meal register and four-week diet plan.
-- Sample growth, meal and vitamin-record alerts.
-- Centre summaries, dashboard and report view.
-- Child-record CSV export.
+## Features
+- 160 child profiles, age 3–6 years, with height, weight and calculated BMI.
+- Five centre profiles and teacher accounts.
+- Admin view-as controls for teacher and parent portal previews.
+- Individual child profiles.
+- Four-week rotating meal plan with different foods on each weekday.
+- Daily meal register, nutrient monitoring and food-based follow-up suggestions.
+- Centre reports and CSV export.
 
-## Important limitations
-- Login is a mock front-end demonstration only. It is not secure authentication.
-- No database, Supabase, API, email collection, or password storage is used.
-- All names, centres, teachers, and records are fictional sample data.
-- Changes are not saved to a server.
-- BMI is calculated from weight and height and is not, by itself, a diagnosis of malnutrition or nutritional status. Growth assessment in children requires age- and sex-appropriate standards and qualified interpretation.
-- Meal plans are illustrative examples, not prescribed medical or official Anganwadi menus. Follow local guidance and individual allergy/safety requirements.
+## Technical notes
+- This is a static front-end application. Login and role switching are simulated in the browser.
+- No database, Supabase, server-side authentication, or email/password storage is configured.
+- All generated people, centre names, contact emails and records are fictitious. The interface does not label records as fictitious, but they must not be represented as verified live records.
+- BMI is a calculation from height and weight, not a diagnosis or stand-alone assessment of child nutrition. Use age- and sex-appropriate growth standards and qualified interpretation for real assessments.
+- Food suggestions are general food-group prompts, not individual medical or diet prescriptions.
+- To use real community records, implement secure authentication, role-based access, consent, privacy safeguards and a protected database before entering identifiable child information.
 
-## Deploy to Netlify using GitHub
-1. Upload these extracted project files to your GitHub repository (`rebelkaif/nuticare`) on the `main` branch.
-2. In Netlify, choose **Add new site → Import an existing project** and connect GitHub.
-3. Select `rebelkaif/nuticare` and branch `main`.
-4. Leave the build command blank and set the publish directory to `.`.
-5. Deploy. Future commits to `main` can trigger automatic deploys once the repository is connected.
+## Netlify
+Deploy the repository root (`.`) from the `main` branch with no build command.

@@ -1,48 +1,10 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>NutriCare | Anganwadi Nutrition Portal</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NutriCare | Community Nutrition Portal</title><link rel="stylesheet" href="styles.css"></head>
 <body>
-  <div id="loginView" class="login-wrap">
-    <section class="login-card">
-      <div class="brand-mark">N</div>
-      <p class="eyebrow">COMMUNITY NUTRITION AWARENESS</p>
-      <h1>Welcome to <span>NutriCare</span></h1>
-      <p class="muted">A sample Anganwadi child nutrition monitoring portal for educational presentation.</p>
-      <form id="loginForm">
-        <label>Email address<input id="email" type="email" placeholder="teacher@nutricare.org" required></label>
-        <label>Password<input id="password" type="password" placeholder="Enter password" required></label>
-        <button class="primary full" type="submit">Sign in</button>
-        <p id="loginError" class="error"></p>
-      </form>
-      <div class="demo-creds"><b>Presentation login</b><br>Teacher: teacher@nutricare.org<br>Admin: admin@nutricare.org<br>Password: NutriCare123</div>
-      <small>Mock login only. No email or password is stored or sent to a server.</small>
-    </section>
-  </div>
-
-  <div id="appView" class="app hidden">
-    <aside class="sidebar">
-      <div class="side-brand"><span class="brand-mark small">N</span><div><b>NutriCare</b><small>Community Portal</small></div></div>
-      <nav>
-        <button class="nav active" data-page="overview">◫ <span>Overview</span></button>
-        <button class="nav" data-page="children">♧ <span>Children</span></button>
-        <button class="nav" data-page="meals">▤ <span>Daily Meals</span></button>
-        <button class="nav" data-page="diet">▦ <span>Diet Plans</span></button>
-        <button class="nav" data-page="alerts">⚑ <span>Red Alerts</span><i id="alertNavCount">0</i></button>
-        <button class="nav" data-page="centres">⌂ <span>Centres & Staff</span></button>
-        <button class="nav" data-page="reports">▥ <span>Reports</span></button>
-      </nav>
-      <div class="side-note">Sample records only<br><span>Fictional children and centres</span></div>
-      <button id="logout" class="logout">↪ Sign out</button>
-    </aside>
-    <main class="main">
-      <header class="topbar"><div><p class="eyebrow" id="pageEyebrow">COMMUNITY NUTRITION</p><h2 id="pageTitle">Overview</h2></div><div class="user-chip"><span class="avatar">NC</span><div><b id="userRole">Administrator</b><small>Presentation access</small></div></div></header>
-      <div class="sample-banner">ⓘ Educational sample portal — all names and records are fictional. BMI is a calculated screening indicator, not a diagnosis.</div>
-      <section id="pageContent"></section>
-    </main>
-  </div>
-  <script src="app.js"></script>
-</body></html>
+<div id="loginView" class="login-wrap"><section class="login-card"><div class="brand-mark">N</div><p class="eyebrow">COMMUNITY NUTRITION MONITORING</p><h1>Welcome to <span>NutriCare</span></h1><p class="muted">Child growth, daily meals and nutrition monitoring.</p>
+<form id="loginForm"><label>Email address<input id="email" type="email" placeholder="Enter your registered email" required></label><label>Password<input id="password" type="password" placeholder="Enter password" required></label><button class="primary full" type="submit">Sign in</button><p id="loginError" class="error"></p></form><small>Authorised portal access</small></section></div>
+<div id="appView" class="app hidden"><aside class="sidebar"><div class="side-brand"><span class="brand-mark small">N</span><div><b>NutriCare</b><small>Community Portal</small></div></div><nav>
+<button class="nav active" data-page="overview">◫ <span>Overview</span></button><button class="nav" data-page="children">♧ <span>Children</span></button><button class="nav" data-page="meals">▤ <span>Daily Meals</span></button><button class="nav" data-page="diet">▦ <span>Weekly Diet Plans</span></button><button class="nav" data-page="alerts">⚑ <span>Nutrition Alerts</span><i id="alertNavCount">0</i></button><button class="nav" data-page="centres">⌂ <span>Centres & Staff</span></button><button class="nav" data-page="reports">▥ <span>Reports</span></button></nav><div class="side-note">NutriCare<br><span>Child nutrition monitoring</span></div><button id="logout" class="logout">↪ Sign out</button></aside>
+<main class="main"><header class="topbar"><div><p class="eyebrow" id="pageEyebrow">COMMUNITY NUTRITION</p><h2 id="pageTitle">Overview</h2></div><div class="user-chip"><span class="avatar">NC</span><div><b id="userRole">Administrator</b><small id="userEmail"></small></div></div></header>
+<div class="toolbar admin-tools hidden" id="adminTools"><label>View portal as<select id="viewAs"><option value="admin">Administrator — all records</option><option value="teacher:0">Ayesha Khan — Teacher</option><option value="teacher:1">Meera Nair — Teacher</option><option value="teacher:2">Farah Sultana — Teacher</option><option value="teacher:3">Kavitha Rao — Teacher</option><option value="teacher:4">Nisha Thomas — Teacher</option><option value="parent:0">Parent — Aarav Sharma</option><option value="parent:1">Parent — Anaya Khan</option><option value="parent:2">Parent — Ishaan Rao</option></select></label><label id="childSelectWrap">Open child profile<select id="childSelect"><option value="">Select a child</option></select></label><button id="openChild" class="secondary">Open profile</button></div>
+<section id="pageContent"></section></main></div><script src="app.js"></script></body></html>
