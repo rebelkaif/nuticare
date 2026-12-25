@@ -27,3 +27,6 @@ Teacher accounts use the teacher email addresses shown in the Centres & Staff se
 
 ## Netlify
 Deploy the repository root (`.`) from the `main` branch with no build command.
+
+## Role-based registration
+The access page now provides Parent and Teacher registration, plus separate role selection at sign-in. Parent registration links an existing child using the NutriCare child ID; teacher registration selects an assigned centre. New account records and registered email addresses are stored in the browser's localStorage for this static project. They are not uploaded to a server and will not automatically sync to another device or browser. This is a presentation prototype, not secure production authentication: passwords are stored client-side and can be inspected. For real community deployment, connect a secure backend (such as Supabase Auth with row-level security) and obtain appropriate consent before storing children's information.
