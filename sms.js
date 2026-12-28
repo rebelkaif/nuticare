@@ -17,17 +17,20 @@
       const match = card.textContent.match(/NC[0-9]{3}/);
       if (!match) return;
       const parent = accounts.find(a => a.role === "parent" && a.childId === match[0]);
+      let savedPhones = {};
+      try { savedPhones = JSON.parse(localStorage.getItem("nutricare_parent_phones") || "{}"); } catch (_) {}
       const button = document.createElement("button");
       button.type = "button";
       button.className = "secondary nutricare-sms-button";
       button.textContent = "Send Parent Alert by SMS";
-      if (!parent?.phone) {
-        button.disabled = true;
-        button.title = "Parent must register and link this child with a mobile number.";
-      } else {
-        button.addEventListener("click", function () {
-          let phone = String(parent.phone).replace(/[^0-9]/g, "");
+      button.addEventListener("click", function () {
+          let phone = String(parent?.phone || savedPhones[match[0]] || "").replace(/[^0-9]/g, "");
+          if (!phone) phone = String(prompt("Enter the parent mobile number for " + match[0] + " (10 digits):") || "").replace(/[^0-9]/g, "");
           if (phone.length === 12 && phone.startsWith("91")) phone = phone.slice(2);
+          if (phone.length === 10) {
+            savedPhones[match[0]] = phone;
+            localStorage.setItem("nutricare_parent_phones", JSON.stringify(savedPhones));
+          }
           if (phone.length !== 10) {
             alert("The registered parent mobile number is invalid. Please update the parent account.");
             return;
