@@ -26,7 +26,8 @@
         button.title = "Parent must register and link this child with a mobile number.";
       } else {
         button.addEventListener("click", function () {
-          const phone = String(parent.phone).replace(/[^0-9]/g, "");
+          let phone = String(parent.phone).replace(/[^0-9]/g, "");
+          if (phone.length === 12 && phone.startsWith("91")) phone = phone.slice(2);
           if (phone.length !== 10) {
             alert("The registered parent mobile number is invalid. Please update the parent account.");
             return;
